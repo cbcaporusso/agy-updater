@@ -1,0 +1,44 @@
+#!/bin/bash
+set -e
+
+# Google Antigravity Application & IDE Manager for Linux
+# Executable wrapper for agy-updater
+
+# Resolve symlinks to find script location
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+  DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+BIN_DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
+
+# Locate update.py in repo or system directories
+if [ -f "$BIN_DIR/../update.py" ]; then
+  PYTHON_SCRIPT="$( cd "$BIN_DIR/.." && pwd )/update.py"
+elif [ -f "/usr/local/share/agy-updater/update.py" ]; then
+  PYTHON_SCRIPT="/usr/local/share/agy-updater/update.py"
+elif [ -f "/usr/share/agy-updater/update.py" ]; then
+  PYTHON_SCRIPT="/usr/share/agy-updater/update.py"
+elif [ -f "$BIN_DIR/update.py" ]; then
+  PYTHON_SCRIPT="$BIN_DIR/update.py"
+else
+  echo "Error: update.py not found!" >&2
+  exit 1
+fi
+
+# Check if command requires root access
+NEEDS_SUDO=true
+for arg in "$@"; do
+  case "$arg" in
+    -c|--check|-h|--help|-v|--version)
+      NEEDS_SUDO=false
+      ;;
+  esac
+done
+
+if [ "$NEEDS_SUDO" = true ] && [ "$EUID" -ne 0 ]; then
+  exec sudo python3 "$PYTHON_SCRIPT" "$@"
+else
+  exec python3 "$PYTHON_SCRIPT" "$@"
+fi

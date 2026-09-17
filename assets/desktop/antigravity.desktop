@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Antigravity
+Comment=Antigravity App
+Exec=/opt/Antigravity-x64/antigravity-launcher %F
+Icon=antigravity
+Type=Application
+Terminal=false
+Categories=Development;IDE;
+StartupWMClass=antigravity

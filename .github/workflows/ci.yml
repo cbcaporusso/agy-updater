@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Desktop File Utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils
+
+      - name: Validate Python Scripts
+        run: |
+          python3 -m py_compile update.py scripts/extract_logo.py
+
+      - name: Validate Shell Scripts
+        run: |
+          bash -n update.sh bin/agy-updater install.sh scripts/install_shortcuts.sh
+
+      - name: Validate Desktop Entry Files
+        run: |
+          desktop-file-validate assets/desktop/*.desktop
+
+      - name: Test CLI Interface
+        run: |
+          ./bin/agy-updater --version
+          ./bin/agy-updater --help
