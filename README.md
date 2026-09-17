@@ -7,15 +7,9 @@
 
 > Fast, automated installer, updater, and system desktop integrator for **Google Antigravity** & **Antigravity IDE** on Linux.
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│   agy-updater v1.0.0 - Google Antigravity Linux Manager   │
-└─────────────────────────────────────────────────────────────┘
-[*] Checking for Antigravity IDE updates...
-[✓] Antigravity IDE: 2.5.5 (Up to Date)
-[*] Checking for Antigravity x86 updates...
-[✓] Antigravity x86: 2.14.0 (Up to Date)
-```
+<p align="center">
+  <img src="assets/demo.gif" alt="agy-updater demo" width="780" />
+</p>
 
 ---
 
@@ -157,15 +151,17 @@ agy-updater/
 │   │   ├── antigravity-ide.desktop
 │   │   ├── antigravity-x86.desktop
 │   │   └── antigravity.desktop
-│   └── icons/                  # High-resolution application icons
-│       ├── antigravity-ide.png
-│       ├── antigravity-x86.png
-│       ├── antigravity.png
-│       └── antigravity_logo.png
+│   ├── icons/                  # High-resolution application icons
+│   │   ├── antigravity-ide.png
+│   │   ├── antigravity-x86.png
+│   │   ├── antigravity.png
+│   │   └── antigravity_logo.png
+│   └── demo.gif                # Terminal demonstration GIF
 ├── bin/
 │   └── agy-updater             # CLI executable entrypoint
 ├── scripts/
 │   ├── extract_logo.py         # Extracts PNG icon from installed SVG
+│   ├── generate_demo_gif.py    # Generates illustrative terminal demo GIF
 │   └── install_shortcuts.sh    # Standalone shortcut installation script
 ├── .github/
 │   └── workflows/
