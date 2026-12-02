@@ -325,21 +325,32 @@ def install_shortcuts(script_dir):
     os.makedirs(pixmaps_dir, exist_ok=True)
     os.makedirs(bin_dir, exist_ok=True)
     
+    # Clean up obsolete duplicate entries from previous versions if present
+    obsolete_desktop = os.path.join(apps_dir, "antigravity-x86.desktop")
+    if os.path.exists(obsolete_desktop) or os.path.islink(obsolete_desktop):
+        try:
+            os.remove(obsolete_desktop)
+            print_status("Removed obsolete duplicate desktop entry antigravity-x86.desktop", "info")
+        except Exception as e:
+            print_status(f"Could not remove {obsolete_desktop}: {e}", "warning")
+
+    obsolete_icon = os.path.join(pixmaps_dir, "antigravity-x86.png")
+    if os.path.exists(obsolete_icon) or os.path.islink(obsolete_icon):
+        try:
+            os.remove(obsolete_icon)
+        except Exception:
+            pass
+
     # Files located dynamically
     desktop_ide = find_asset("antigravity-ide.desktop", "desktop", script_dir)
-    desktop_x86 = find_asset("antigravity-x86.desktop", "desktop", script_dir)
     desktop_app = find_asset("antigravity.desktop", "desktop", script_dir)
     icon_ide = find_asset("antigravity-ide.png", "icons", script_dir)
-    icon_x86 = find_asset("antigravity-x86.png", "icons", script_dir)
     icon_app = find_asset("antigravity.png", "icons", script_dir)
     
     # Copy desktop files
     if desktop_ide and os.path.exists(desktop_ide):
         shutil.copy2(desktop_ide, os.path.join(apps_dir, "antigravity-ide.desktop"))
         print_status(f"Copied antigravity-ide.desktop to {apps_dir}", "success")
-    if desktop_x86 and os.path.exists(desktop_x86):
-        shutil.copy2(desktop_x86, os.path.join(apps_dir, "antigravity-x86.desktop"))
-        print_status(f"Copied antigravity-x86.desktop to {apps_dir}", "success")
     if desktop_app and os.path.exists(desktop_app):
         shutil.copy2(desktop_app, os.path.join(apps_dir, "antigravity.desktop"))
         print_status(f"Copied antigravity.desktop to {apps_dir}", "success")
@@ -348,9 +359,6 @@ def install_shortcuts(script_dir):
     if icon_ide and os.path.exists(icon_ide):
         shutil.copy2(icon_ide, os.path.join(pixmaps_dir, "antigravity-ide.png"))
         print_status(f"Copied antigravity-ide.png to {pixmaps_dir}", "success")
-    if icon_x86 and os.path.exists(icon_x86):
-        shutil.copy2(icon_x86, os.path.join(pixmaps_dir, "antigravity-x86.png"))
-        print_status(f"Copied antigravity-x86.png to {pixmaps_dir}", "success")
     if icon_app and os.path.exists(icon_app):
         shutil.copy2(icon_app, os.path.join(pixmaps_dir, "antigravity.png"))
         print_status(f"Copied antigravity.png to {pixmaps_dir}", "success")
@@ -429,8 +437,6 @@ def install_shortcuts(script_dir):
     try:
         if os.path.exists(os.path.join(apps_dir, "antigravity-ide.desktop")):
             subprocess.run(["desktop-file-validate", os.path.join(apps_dir, "antigravity-ide.desktop")], check=False)
-        if os.path.exists(os.path.join(apps_dir, "antigravity-x86.desktop")):
-            subprocess.run(["desktop-file-validate", os.path.join(apps_dir, "antigravity-x86.desktop")], check=False)
         if os.path.exists(os.path.join(apps_dir, "antigravity.desktop")):
             subprocess.run(["desktop-file-validate", os.path.join(apps_dir, "antigravity.desktop")], check=False)
         subprocess.run(["update-desktop-database", apps_dir], check=False)

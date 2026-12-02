@@ -6,5 +6,5 @@ Icon=antigravity-ide
 Type=Application
 Terminal=false
 Categories=Development;IDE;
-MimeType=text/plain;
+MimeType=text/plain;x-scheme-handler/antigravity-ide;
 StartupWMClass=antigravity-ide
