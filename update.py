@@ -477,6 +477,7 @@ def main():
     process_x86 = not args.ide_only
     
     updates_available = []
+    check_errors = []
     
     # 1. Check IDE
     ide_update = None
@@ -495,6 +496,8 @@ def main():
                 print_status(f"Antigravity IDE: {installed_ide or 'Not Installed'} -> {ide_update['version']} {Colors.BOLD}(Update Available){Colors.ENDC}", "warning")
             else:
                 print_status(f"Antigravity IDE: {installed_ide} (Up to Date)", "success")
+        else:
+            check_errors.append("Antigravity IDE")
                 
     # 2. Check x86
     x86_update = None
@@ -513,12 +516,20 @@ def main():
                 print_status(f"Antigravity x86: {installed_x86 or 'Not Installed'} -> {x86_update['version']} {Colors.BOLD}(Update Available){Colors.ENDC}", "warning")
             else:
                 print_status(f"Antigravity x86: {installed_x86} (Up to Date)", "success")
+        else:
+            check_errors.append("Antigravity x86")
                 
     if args.check:
+        if check_errors:
+            print_status(f"Update check failed for: {', '.join(check_errors)}", "error")
+            sys.exit(1)
         print_status("Check complete. Run without --check and with sudo to install updates.", "info")
         sys.exit(0)
         
     if not updates_available:
+        if check_errors:
+            print_status(f"Update check failed for: {', '.join(check_errors)}", "error")
+            sys.exit(1)
         print_status("Everything is up to date!", "success")
         sys.exit(0)
         
@@ -534,32 +545,41 @@ def main():
             sys.exit(1)
             
     # Perform installations
-    shortcuts_needed = False
+    installed_count = 0
+    failed_installs = []
     
     for update in updates_available:
         name = update["name"]
         url = update["url"]
         
         if name == "Antigravity IDE":
-            is_first_time = (installed_ide is None)
             success = install_app(url, IDE_DIR, "antigravity-ide", override_version=update["version"])
             if success:
+                installed_count += 1
                 print_status(f"Updated Antigravity IDE to {update['version']}", "success")
-                if is_first_time:
-                    shortcuts_needed = True
+            else:
+                failed_installs.append(name)
         elif name == "Antigravity x86":
-            is_first_time = (installed_x86 is None)
             success = install_app(url, X86_DIR, "antigravity")
             if success:
+                installed_count += 1
                 print_status(f"Updated Antigravity x86 to {update['version']}", "success")
-                if is_first_time:
-                    shortcuts_needed = True
+            else:
+                failed_installs.append(name)
                     
-    # Reinstall shortcuts if it's the first time or if forced, or just to be safe
-    # The rule says: "if it the first time, it creates also the icons."
-    # Let's run it anyway or if shortcuts_needed is True. To be safe, we will run it
-    # to refresh symbolic links and keep everything in sync!
-    install_shortcuts(script_dir)
+    if installed_count > 0:
+        # Refresh shortcuts, icons, and symbolic links to keep everything in sync
+        install_shortcuts(script_dir)
+
+    if failed_installs or check_errors:
+        errors = []
+        if check_errors:
+            errors.append(f"check failed for {', '.join(check_errors)}")
+        if failed_installs:
+            errors.append(f"install failed for {', '.join(failed_installs)}")
+        print_status(f"Update finished with errors ({'; '.join(errors)}).", "error")
+        sys.exit(1)
+
     print_status("Update process finished successfully!", "success")
 
 if __name__ == "__main__":
