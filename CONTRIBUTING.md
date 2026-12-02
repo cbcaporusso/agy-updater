@@ -1,27 +1,41 @@
 # Contributing to agy-updater
 
-Thank you for your interest in improving `agy-updater`! Contributions, bug reports, and suggestions are welcome.
+Thank you for helping improve `agy-updater`! Bug reports, feature requests, and pull requests are all welcome.
 
-## How to Contribute
+## Reporting Issues
 
-1. **Report Bugs / Feature Requests**: Open an issue on GitHub describing what happened or what you would like to see improved. Include your Linux distribution and desktop environment if relevant.
-2. **Submit Pull Requests**:
-   - Fork the repository and create your branch from `main`.
-   - Ensure your code follows clean formatting and standard conventions.
-   - Run `make validate` locally to confirm all Python and shell scripts pass syntax checks and `.desktop` files conform to FreeDesktop specifications.
-   - Open a pull request with a descriptive title and summary of changes.
+When opening an issue, please include:
 
-## Local Validation
+- **Linux distribution & desktop environment** (e.g., Ubuntu 24.04 / GNOME, Fedora 41 / KDE Plasma)
+- **Command run and full output** (including any error messages)
+- **GPU & driver setup** if the issue involves crashes or rendering
 
-Before submitting a pull request, run:
+## Development Guidelines
 
-```bash
-make validate
-```
+- **Keep `update.py` dependency-free:** Use only the Python 3.6+ standard library so users never need `pip` or virtual environments.
+- **Stay POSIX/Bash-safe:** Ensure shell scripts pass `bash -n` and handle paths with spaces safely.
+- **Follow FreeDesktop specs:** Any changes to `assets/desktop/*.desktop` must pass `desktop-file-validate`.
 
-This runs:
-- `python3 -m py_compile` on all Python scripts.
-- `bash -n` on all shell scripts.
-- `desktop-file-validate` on all `.desktop` files in `assets/desktop/`.
+## Submitting a Pull Request
 
-Thank you for helping keep Google Antigravity running smoothly on Linux!
+1. Fork the repository and create a feature branch from `main`.
+2. Make your changes with clear, focused commits.
+3. Run the local validation suite before pushing:
+
+   ```bash
+   make validate
+   ```
+
+4. Open a pull request describing *what* changed and *why*.
+
+## Local Validation & CI
+
+`make validate` mirrors the checks run in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+| Check | Command |
+| :--- | :--- |
+| Python syntax | `python3 -m py_compile update.py scripts/extract_logo.py` |
+| Shell syntax | `bash -n update.sh bin/agy-updater scripts/install_shortcuts.sh` |
+| Desktop entries | `desktop-file-validate assets/desktop/*.desktop` |
+
+CI also verifies `install.sh` syntax and smoke-tests `./bin/agy-updater --version` and `./bin/agy-updater --help`.
