@@ -21,7 +21,7 @@ check:
 
 validate:
 	python3 -m py_compile update.py scripts/extract_logo.py
-	bash -n update.sh bin/agy-updater scripts/install_shortcuts.sh
+	bash -n update.sh bin/agy-updater install.sh scripts/install_shortcuts.sh
 	@if command -v desktop-file-validate >/dev/null 2>&1; then \
 		echo "Validating desktop files..."; \
 		desktop-file-validate assets/desktop/*.desktop; \

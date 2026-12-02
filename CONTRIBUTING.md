@@ -35,7 +35,7 @@ When opening an issue, please include:
 | Check | Command |
 | :--- | :--- |
 | Python syntax | `python3 -m py_compile update.py scripts/extract_logo.py` |
-| Shell syntax | `bash -n update.sh bin/agy-updater scripts/install_shortcuts.sh` |
+| Shell syntax | `bash -n update.sh bin/agy-updater install.sh scripts/install_shortcuts.sh` |
 | Desktop entries | `desktop-file-validate assets/desktop/*.desktop` |
 
-CI also verifies `install.sh` syntax and smoke-tests `./bin/agy-updater --version` and `./bin/agy-updater --help`.
+CI also smoke-tests `./bin/agy-updater --version` and `./bin/agy-updater --help`.
