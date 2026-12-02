@@ -21,6 +21,10 @@ __version__ = "1.0.0"
 IDE_UPDATE_URL = "https://antigravity-ide-auto-updater-974169037036.us-central1.run.app/api/update/linux-x64/stable/latest"
 X86_MANIFEST_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-x64-linux.yml"
 
+# Network timeouts (seconds)
+FETCH_TIMEOUT = 15
+DOWNLOAD_TIMEOUT = 60
+
 def find_asset(filename, category, script_dir):
     """Locates an asset file across common repository and system paths"""
     candidates = [
@@ -59,17 +63,17 @@ def print_status(msg, status_type="info"):
     else:
         print(msg)
 
-def fetch_url(url):
+def fetch_url(url, timeout=FETCH_TIMEOUT):
     if ' ' in url:
         url = url.replace(' ', '%20')
     req = urllib.request.Request(
         url, 
         headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
     )
-    with urllib.request.urlopen(req) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         return response.read()
 
-def download_file(url, dest_path):
+def download_file(url, dest_path, timeout=DOWNLOAD_TIMEOUT):
     print_status(f"Downloading {url}...")
     if ' ' in url:
         url = url.replace(' ', '%20')
@@ -77,7 +81,7 @@ def download_file(url, dest_path):
         url, 
         headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
     )
-    with urllib.request.urlopen(req) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         total_size = int(response.info().get('Content-Length', 0))
         block_size = 1024 * 1024 # 1MB
         downloaded = 0
