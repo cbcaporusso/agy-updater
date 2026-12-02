@@ -373,10 +373,10 @@ def install_shortcuts(script_dir):
                 "export LIBVA_DRIVER_NAME=none\n\n"
                 "if [ -t 1 ]; then\n"
                 "    # Run in background and detach so terminal remains usable\n"
-                "    \"/opt/Antigravity-x64/antigravity\" \"$@\" >/dev/null 2>&1 &\n"
+                f"    \"{x86_bin}\" \"$@\" >/dev/null 2>&1 &\n"
                 "else\n"
                 "    # Run in foreground (e.g. from desktop entry)\n"
-                "    exec \"/opt/Antigravity-x64/antigravity\" \"$@\"\n"
+                f"    exec \"{x86_bin}\" \"$@\"\n"
                 "fi\n"
             )
             with open(x86_launcher, 'w') as f:
@@ -403,7 +403,14 @@ def install_shortcuts(script_dir):
                 content = f.read()
             modified = False
             if 'export LIBVA_DRIVER_NAME=none' not in content:
-                content = content.replace('#!/usr/bin/env sh', '#!/usr/bin/env sh\nexport LIBVA_DRIVER_NAME=none')
+                lines = content.splitlines(keepends=True)
+                if lines and lines[0].startswith('#!'):
+                    if not lines[0].endswith('\n'):
+                        lines[0] += '\n'
+                    lines.insert(1, 'export LIBVA_DRIVER_NAME=none\n')
+                else:
+                    lines.insert(0, 'export LIBVA_DRIVER_NAME=none\n')
+                content = ''.join(lines)
                 modified = True
             if 'ELECTRON_RUN_AS_NODE=1 "$ELECTRON" "$CLI" --disable-features=VaapiVideoDecoder' in content:
                 content = content.replace(
