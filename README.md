@@ -9,13 +9,13 @@
 
   <p>
     <a href="https://github.com/cbcaporusso/agy-updater/actions/workflows/ci.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/cbcaporusso/agy-updater/ci.yml?style=flat-square&label=CI" alt="CI Status" />
+      <img src="https://img.shields.io/github/actions/workflow/status/cbcaporusso/agy-updater/ci.yml?style=flat-square&amp;label=CI" alt="CI Status" height="20" />
     </a>
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" />
+      <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" height="20" />
     </a>
-    <img src="https://img.shields.io/badge/Platform-Linux%20x86__64-orange.svg?style=flat-square" alt="Platform: Linux x86_64" />
-    <img src="https://img.shields.io/badge/Python-3.6%2B%20(stdlib%20only)-3776AB.svg?style=flat-square&logo=python&logoColor=white" alt="Python 3.6+ stdlib only" />
+    <img src="https://img.shields.io/badge/Platform-Linux%20x86__64-orange.svg?style=flat-square" alt="Platform: Linux x86_64" height="20" />
+    <img src="https://img.shields.io/badge/Python-3.6%2B%20(stdlib%20only)-3776AB.svg?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.6+ stdlib only" height="20" />
   </p>
 
   <p>
