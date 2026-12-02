@@ -201,11 +201,13 @@ def check_x86_update():
         return None
 
 def install_app(download_url, target_dir, binary_name, override_version=None):
-    """Downloads, extracts and installs a tarball to the target folder"""
+    """Downloads, extracts and atomically installs a tarball to the target folder"""
     temp_dir = tempfile.mkdtemp(prefix="agy_update_")
     tarball_path = os.path.join(temp_dir, "app.tar.gz")
     extract_dir = os.path.join(temp_dir, "extracted")
     os.makedirs(extract_dir, exist_ok=True)
+    staging_dir = None
+    backup_dir = None
     
     try:
         # 1. Download
@@ -230,29 +232,32 @@ def install_app(download_url, target_dir, binary_name, override_version=None):
             else:
                 app_source_dir = extract_dir
             
-        # 4. Copy/Replace target directory
+        # 4. Stage new installation on the same filesystem as target_dir
         print_status(f"Installing to {target_dir}...")
-        
-        if os.path.exists(target_dir):
-            print_status(f"Removing old installation directory {target_dir}...")
-            shutil.rmtree(target_dir)
-            
-        os.makedirs(target_dir, exist_ok=True)
+        target_abs = os.path.abspath(target_dir)
+        parent_dir = os.path.dirname(target_abs)
+        target_name = os.path.basename(target_abs)
+        os.makedirs(parent_dir, exist_ok=True)
+
+        staging_dir = tempfile.mkdtemp(prefix=f".{target_name}.new.", dir=parent_dir)
+        os.chmod(staging_dir, 0o755)
         
         for item in os.listdir(app_source_dir):
             s = os.path.join(app_source_dir, item)
-            d = os.path.join(target_dir, item)
-            if os.path.isdir(s):
-                shutil.copytree(s, d)
+            d = os.path.join(staging_dir, item)
+            if os.path.islink(s):
+                os.symlink(os.readlink(s), d)
+            elif os.path.isdir(s):
+                shutil.copytree(s, d, symlinks=True)
             else:
                 shutil.copy2(s, d)
                 
-        # 5. Fix permissions for executable and chrome-sandbox
-        bin_path = os.path.join(target_dir, binary_name)
+        # 5. Fix permissions for executable and chrome-sandbox before swapping
+        bin_path = os.path.join(staging_dir, binary_name)
         if os.path.exists(bin_path):
             os.chmod(bin_path, 0o755)
             
-        sandbox_path = os.path.join(target_dir, "chrome-sandbox")
+        sandbox_path = os.path.join(staging_dir, "chrome-sandbox")
         if os.path.exists(sandbox_path):
             try:
                 os.chown(sandbox_path, 0, 0)
@@ -263,7 +268,7 @@ def install_app(download_url, target_dir, binary_name, override_version=None):
                 
         # Override version in product.json if specified
         if override_version and binary_name in ["antigravity-ide", "antigravity"]:
-            product_json_path = os.path.join(target_dir, "resources", "app", "product.json")
+            product_json_path = os.path.join(staging_dir, "resources", "app", "product.json")
             if os.path.exists(product_json_path):
                 try:
                     with open(product_json_path, 'r') as f:
@@ -275,6 +280,28 @@ def install_app(download_url, target_dir, binary_name, override_version=None):
                 except Exception as e:
                     print_status(f"Failed to override ideVersion in product.json: {e}", "warning")
 
+        # 6. Atomically swap staged directory into target_dir with rollback on failure
+        had_existing = os.path.exists(target_abs)
+        if had_existing:
+            backup_dir = os.path.join(parent_dir, f".{target_name}.bak.{os.getpid()}")
+            if os.path.exists(backup_dir):
+                shutil.rmtree(backup_dir)
+            os.rename(target_abs, backup_dir)
+
+        try:
+            os.rename(staging_dir, target_abs)
+            staging_dir = None
+        except Exception:
+            if backup_dir and os.path.exists(backup_dir) and not os.path.exists(target_abs):
+                os.rename(backup_dir, target_abs)
+                backup_dir = None
+                print_status(f"Rolled back previous installation at {target_dir}", "warning")
+            raise
+
+        if backup_dir and os.path.exists(backup_dir):
+            shutil.rmtree(backup_dir, ignore_errors=True)
+            backup_dir = None
+
         print_status(f"Successfully installed {binary_name} to {target_dir}", "success")
         return True
         
@@ -283,6 +310,8 @@ def install_app(download_url, target_dir, binary_name, override_version=None):
         return False
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
+        if staging_dir and os.path.exists(staging_dir):
+            shutil.rmtree(staging_dir, ignore_errors=True)
 
 def install_shortcuts(script_dir):
     print_status("Installing system-wide shortcuts and icons...")
